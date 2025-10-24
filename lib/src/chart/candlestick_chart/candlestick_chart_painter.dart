@@ -194,6 +194,8 @@ class CandlestickChartPainter extends AxisChartPainter<CandlestickChartData> {
     double tooltipTopPosition;
     if (tooltipData.showOnTopOfTheChartBoxArea) {
       tooltipTopPosition = 0 - tooltipHeight - tooltipItem.bottomMargin;
+    } else if (tooltipData.showOnBottomOfTheChartBoxArea) {
+      tooltipTopPosition = viewSize.height + tooltipItem.bottomMargin;
     } else {
       tooltipTopPosition =
           tooltipOriginPoint.dy - tooltipHeight - tooltipItem.bottomMargin;

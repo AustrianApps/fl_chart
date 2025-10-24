@@ -1163,6 +1163,8 @@ class LineChartPainter extends AxisChartPainter<LineChartData> {
     double tooltipTopPosition;
     if (tooltipData.showOnTopOfTheChartBoxArea) {
       tooltipTopPosition = 0 - tooltipHeight - tooltipData.tooltipMargin;
+    } else if (tooltipData.showOnBottomOfTheChartBoxArea) {
+      tooltipTopPosition = viewSize.height + tooltipData.tooltipMargin;
     } else {
       tooltipTopPosition =
           mostTopOffset.dy - tooltipHeight - tooltipData.tooltipMargin;

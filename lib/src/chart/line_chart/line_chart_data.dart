@@ -1076,6 +1076,7 @@ class LineTouchTooltipData with EquatableMixin {
     this.fitInsideHorizontally = false,
     this.fitInsideVertically = false,
     this.showOnTopOfTheChartBoxArea = false,
+    this.showOnBottomOfTheChartBoxArea = false,
     this.rotateAngle = 0.0,
     this.tooltipBorder = BorderSide.none,
   }) : _tooltipBorderRadius = tooltipBorderRadius;
@@ -1114,6 +1115,8 @@ class LineTouchTooltipData with EquatableMixin {
   /// Forces the tooltip container to top of the line, default 'false'
   final bool showOnTopOfTheChartBoxArea;
 
+  final bool showOnBottomOfTheChartBoxArea;
+
   /// Controls the rotation of the tooltip.
   final double rotateAngle;
 
@@ -1136,6 +1139,7 @@ class LineTouchTooltipData with EquatableMixin {
         fitInsideHorizontally,
         fitInsideVertically,
         showOnTopOfTheChartBoxArea,
+        showOnBottomOfTheChartBoxArea,
         rotateAngle,
         tooltipBorder,
         getTooltipColor,

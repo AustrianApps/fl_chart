@@ -492,6 +492,7 @@ class CandlestickTouchTooltipData with EquatableMixin {
     bool? fitInsideHorizontally,
     bool? fitInsideVertically,
     bool? showOnTopOfTheChartBoxArea,
+    bool? showOnBottomOfTheChartBoxArea,
     double? rotateAngle,
     BorderSide? tooltipBorder,
     GetCandlestickTooltipColor? getTooltipColor,
@@ -506,6 +507,7 @@ class CandlestickTouchTooltipData with EquatableMixin {
         fitInsideHorizontally = fitInsideHorizontally ?? false,
         fitInsideVertically = fitInsideVertically ?? false,
         showOnTopOfTheChartBoxArea = showOnTopOfTheChartBoxArea ?? false,
+        showOnBottomOfTheChartBoxArea = showOnBottomOfTheChartBoxArea ?? false,
         rotateAngle = rotateAngle ?? 0.0,
         tooltipBorder = tooltipBorder ?? BorderSide.none,
         getTooltipColor = getTooltipColor ?? defaultCandlestickTooltipColor,
@@ -538,6 +540,9 @@ class CandlestickTouchTooltipData with EquatableMixin {
   /// Forces the tooltip container to top of the line, default 'false'
   final bool showOnTopOfTheChartBoxArea;
 
+  /// Forces the tooltip container to top of the line, default 'false'
+  final bool showOnBottomOfTheChartBoxArea;
+
   /// Controls the rotation of the tooltip.
   final double rotateAngle;
 
@@ -559,6 +564,7 @@ class CandlestickTouchTooltipData with EquatableMixin {
         fitInsideHorizontally,
         fitInsideVertically,
         showOnTopOfTheChartBoxArea,
+        showOnBottomOfTheChartBoxArea,
         rotateAngle,
         tooltipBorder,
         getTooltipColor,
