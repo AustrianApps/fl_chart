@@ -55,21 +55,42 @@ class _LineChartState extends AnimatedWidgetBaseState<LineChart> {
 
   final _lineChartHelper = LineChartHelper();
 
+  OverlayEntry? overlayEntry;
+
+  Rect? lastChartVirtualRect;
+
+  LineChartLeaf getLeaf(Rect? chartVirtualRect) {
+    final showingData = _getData();
+    if (chartVirtualRect != null) lastChartVirtualRect = chartVirtualRect;
+
+    return LineChartLeaf(
+      data: _withTouchedIndicators(
+        _lineChartDataTween!.evaluate(animation),
+      ),
+      targetData: _withTouchedIndicators(showingData),
+      key: widget.chartRendererKey,
+      chartVirtualRect: lastChartVirtualRect,
+      canBeScaled: widget.transformationConfig.scaleAxis != FlScaleAxis.none,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final showingData = _getData();
 
     return AxisChartScaffoldWidget(
       transformationConfig: widget.transformationConfig,
-      chartBuilder: (context, chartVirtualRect) => LineChartLeaf(
-        data: _withTouchedIndicators(
-          _lineChartDataTween!.evaluate(animation),
-        ),
-        targetData: _withTouchedIndicators(showingData),
-        key: widget.chartRendererKey,
-        chartVirtualRect: chartVirtualRect,
-        canBeScaled: widget.transformationConfig.scaleAxis != FlScaleAxis.none,
-      ),
+      chartBuilder: (context, chartVirtualRect) {
+        if ((!widget.data.lineTouchData.touchTooltipData
+                    .fitInsideHorizontally ||
+                !widget
+                    .data.lineTouchData.touchTooltipData.fitInsideVertically) &&
+            _showingTouchedTooltips.isNotEmpty &&
+            widget.data.lineTouchData.touchTooltipData.renderAsOverlay) {
+          return const SizedBox(height: 1, width: 1);
+        }
+        return getLeaf(chartVirtualRect);
+      },
       data: showingData,
     );
   }
@@ -136,6 +157,9 @@ class _LineChartState extends AnimatedWidgetBaseState<LineChart> {
         touchResponse?.lineBarSpots == null ||
         touchResponse!.lineBarSpots!.isEmpty) {
       setState(() {
+        if (_showingTouchedTooltips.isNotEmpty) {
+          disposeOverlay();
+        }
         _showingTouchedTooltips.clear();
         _showingTouchedIndicators.clear();
       });
@@ -146,6 +170,7 @@ class _LineChartState extends AnimatedWidgetBaseState<LineChart> {
       final sortedLineSpots = List.of(touchResponse.lineBarSpots!)
         ..sort((spot1, spot2) => spot2.y.compareTo(spot1.y));
 
+      final wasEmpty = _showingTouchedTooltips.isEmpty;
       _showingTouchedIndicators.clear();
       for (var i = 0; i < touchResponse.lineBarSpots!.length; i++) {
         final touchedBarSpot = touchResponse.lineBarSpots![i];
@@ -156,7 +181,52 @@ class _LineChartState extends AnimatedWidgetBaseState<LineChart> {
       _showingTouchedTooltips
         ..clear()
         ..add(ShowingTooltipIndicators(sortedLineSpots));
+
+      if (_showingTouchedTooltips.isNotEmpty && wasEmpty) {
+        enforceOverlay();
+      }
     });
+  }
+
+  void enforceOverlay() {
+    final box = context.findRenderObject()! as RenderBox;
+    final boxPos = box.localToGlobal(Offset.zero);
+    // TODO(l): remove me
+    print('top:${boxPos.dy}, left:${boxPos.dx}, width:${box.size.width}');
+
+    overlayEntry = OverlayEntry(
+      builder: (context) {
+        return Stack(
+          children: [
+            Positioned(
+              top: boxPos.dy,
+              left: boxPos.dx,
+              width: box.size.width,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      getLeaf(null),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    Overlay.of(context, debugRequiredFor: widget).insert(overlayEntry!);
+  }
+
+  void disposeOverlay() {
+    // TODO(l): remove me
+    print('disposeoverlay');
+    overlayEntry?.remove();
+    overlayEntry?.dispose();
+    overlayEntry = null;
   }
 
   @override

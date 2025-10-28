@@ -1075,6 +1075,7 @@ class LineTouchTooltipData with EquatableMixin {
     this.getTooltipColor = defaultLineTooltipColor,
     this.fitInsideHorizontally = false,
     this.fitInsideVertically = false,
+    this.renderAsOverlay = false,
     this.showOnTopOfTheChartBoxArea = false,
     this.showOnBottomOfTheChartBoxArea = false,
     this.rotateAngle = 0.0,
@@ -1112,9 +1113,13 @@ class LineTouchTooltipData with EquatableMixin {
   /// Forces the tooltip to shift vertically inside the chart, if overflow happens.
   final bool fitInsideVertically;
 
+  /// Render chart as overlay, avoiding z-index issues with surrounding widgets.
+  final bool renderAsOverlay;
+
   /// Forces the tooltip container to top of the line, default 'false'
   final bool showOnTopOfTheChartBoxArea;
 
+  /// Forces the tooltip container to bottom of the line, default 'false'
   final bool showOnBottomOfTheChartBoxArea;
 
   /// Controls the rotation of the tooltip.
